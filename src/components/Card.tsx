@@ -1,15 +1,17 @@
 import { useState, type ReactNode } from 'react';
-import { ShareIcon, StoryOverlay, useShareInfo } from './Share';
+import { ShareIcon, StoryOverlay, useShareInfo, type StoryPage } from './Share';
 
 interface Props {
   title: string;
   subtitle?: ReactNode;
   controls?: ReactNode;
   wide?: boolean;
+  /** Story cards to swipe between when sharing, instead of one card of the panel itself. */
+  storyPages?: StoryPage[];
   children: ReactNode;
 }
 
-export default function Card({ title, subtitle, controls, wide, children }: Props) {
+export default function Card({ title, subtitle, controls, wide, storyPages, children }: Props) {
   const canShare = useShareInfo() !== null;
   const [sharing, setSharing] = useState(false);
   return (
@@ -33,7 +35,7 @@ export default function Card({ title, subtitle, controls, wide, children }: Prop
       </header>
       {children}
       {sharing && (
-        <StoryOverlay title={title} onClose={() => setSharing(false)}>
+        <StoryOverlay title={title} pages={storyPages} onClose={() => setSharing(false)}>
           {children}
         </StoryOverlay>
       )}

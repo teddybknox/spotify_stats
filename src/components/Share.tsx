@@ -29,7 +29,7 @@ const CARD_W = 400;
 const CARD_H = (CARD_W * 16) / 9;
 
 function useFitScale() {
-  const get = () => Math.min((window.innerWidth - 32) / CARD_W, (window.innerHeight - 110) / CARD_H, 1.6);
+  const get = () => Math.min((window.innerWidth - 32) / CARD_W, (window.innerHeight - 150) / CARD_H, 1.6);
   const [k, setK] = useState(get);
   useEffect(() => {
     const on = () => setK(get());
@@ -63,22 +63,39 @@ function fileName(title: string, range: string) {
  * with a big title, the date range and a small credit line. "Save image" makes a 1080 × 1920 PNG;
  * on phones that can, it opens the share sheet so the picture can go straight to Instagram.
  */
+/** One card in a set you can swipe between. */
+export interface StoryPage {
+  /** Short name for the page switcher, e.g. "Artists". */
+  tab: string;
+  title: string;
+  content: ReactNode;
+}
+
 export function StoryOverlay({
-  title,
+  title: mainTitle,
   kicker,
   onClose,
   fit = true,
+  pages,
   children,
 }: {
   title: string;
+  /** Several cards to swipe between instead of `children`. */
+  pages?: StoryPage[];
   /** Small line above the title; defaults to the date range. */
   kicker?: string;
   onClose: () => void;
   /** Shrink the content to fit the card (lists and charts); off for layouts made to fit already. */
   fit?: boolean;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   const info = useShareInfo();
+  const list: StoryPage[] = pages?.length ? pages : [{ tab: mainTitle, title: mainTitle, content: children }];
+  const [page, setPage] = useState(0);
+  const current = list[Math.min(page, list.length - 1)];
+  const title = current.title;
+  const go = (d: number) => setPage((p) => Math.max(0, Math.min(list.length - 1, p + d)));
+  const touchX = useRef<number | null>(null);
   const frame = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
@@ -90,7 +107,11 @@ export function StoryOverlay({
 
   // Close with Escape; keep the page behind from scrolling.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      else if (e.key === 'ArrowRight') go(1);
+      else if (e.key === 'ArrowLeft') go(-1);
+    };
     window.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -163,7 +184,17 @@ export function StoryOverlay({
     <div className="story-overlay" role="dialog" aria-modal="true" aria-label={`${title} story card`}>
       <ForceDark.Provider value={true}>
         <InStory.Provider value={true}>
-          <div className="story-scaler" style={{ width: CARD_W * k, height: CARD_H * k }}>
+          <div
+            className="story-scaler"
+            style={{ width: CARD_W * k, height: CARD_H * k }}
+            onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+            onTouchEnd={(e) => {
+              if (touchX.current === null) return;
+              const dx = e.changedTouches[0].clientX - touchX.current;
+              touchX.current = null;
+              if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+            }}
+          >
           <div className="story" ref={frame} style={{ width: CARD_W, height: CARD_H, transform: `scale(${k})` }}>
             <div className="story-in">
             <div className="story-glow" aria-hidden />
@@ -178,7 +209,7 @@ export function StoryOverlay({
                 ref={inner}
                 style={fit && scale < 1 ? { transform: `scale(${scale})`, transformOrigin: 'top left', width: `${100 / scale}%` } : undefined}
               >
-                {children}
+                {current.content}
               </div>
             </div>
             <footer className="story-foot">{SITE}</footer>
@@ -187,6 +218,15 @@ export function StoryOverlay({
           </div>
         </InStory.Provider>
       </ForceDark.Provider>
+      {list.length > 1 && (
+        <div className="story-pages" role="tablist" aria-label="Cards">
+          {list.map((p, i) => (
+            <button key={p.tab} role="tab" aria-selected={i === page} className={i === page ? 'on' : ''} onClick={() => setPage(i)}>
+              {p.tab}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="story-actions">
         <button className="story-btn primary" onClick={save} disabled={busy}>
           <ShareIcon /> {busy ? 'Making image…' : 'Save image'}
