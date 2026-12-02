@@ -73,15 +73,6 @@ export default function Upload({ onFiles, loading, error, saved, onOpenSaved, on
           }}
         />
       </div>
-      {!loading && (
-        <div className="sample">
-          <span>While you're waiting for your data to come in, you can try out the app with sample data.</span>
-          <button className="sample-btn" onClick={onSample}>
-            Try it with sample data
-          </button>
-        </div>
-      )}
-      <p className="soon muted">Support for Apple Music data coming soon.</p>
       {saved.length > 0 && !loading && (
         <section className="saved" aria-label="Saved in this browser">
           <h2>Open a file saved in this browser</h2>
@@ -103,6 +94,15 @@ export default function Upload({ onFiles, loading, error, saved, onOpenSaved, on
           </ul>
         </section>
       )}
+      {!loading && (
+        <div className="sample">
+          <span>While you're waiting for your data to come in, you can try out the app with sample data.</span>
+          <button className="sample-btn" onClick={onSample}>
+            Try it with sample data
+          </button>
+        </div>
+      )}
+      <p className="soon muted">Support for Apple Music data coming soon.</p>
       {error && (
         <p className="error" role="alert">
           {error}
@@ -110,13 +110,6 @@ export default function Upload({ onFiles, loading, error, saved, onOpenSaved, on
       )}
 
       <section className="help">
-        <div>
-          <h2>Private by design</h2>
-          <p>
-            Your file is opened right here in your browser and never uploaded to a server. A copy is kept in this
-            browser so you can reopen it later, and you can remove it any time.
-          </p>
-        </div>
         <div>
           <h2>Getting your data</h2>
           <p>
@@ -128,6 +121,14 @@ export default function Upload({ onFiles, loading, error, saved, onOpenSaved, on
             it only covers the last year.
           </p>
         </div>
+      </section>
+
+      <section className="privacy">
+        <h2>Data privacy</h2>
+        <p>
+          Your file is opened right here in your browser and never uploaded to a server. A copy is kept in this
+          browser so you can reopen it later, and you can remove it any time.
+        </p>
       </section>
     </main>
   );

@@ -4,6 +4,9 @@ import Dashboard from './components/Dashboard';
 import type { ParseResult } from './lib/types';
 import { deleteSaved, listSaved, loadSaved, saveUpload, type SavedMeta } from './lib/saved';
 
+/** The sample covers Jan 1, 2021 onwards, even if the first play lands on Jan 2 in some time zones. */
+const SAMPLE_FIRST_DAY = '2021-01-01';
+
 export default function App() {
   const [data, setData] = useState<ParseResult | null>(null);
   const [loading, setLoading] = useState(false);
@@ -15,7 +18,7 @@ export default function App() {
   }, []);
   useEffect(refreshSaved, [refreshSaved]);
 
-  const load = (files: File[], save = true) => {
+  const load = (files: File[], save = true, firstDay?: string) => {
     setLoading(true);
     setError(null);
     const worker = new Worker(new URL('./lib/parse.worker.ts', import.meta.url), { type: 'module' });
@@ -25,6 +28,7 @@ export default function App() {
       if (e.data.ok) {
         const result: ParseResult = e.data.result;
         if (!result.plays.length) return setError('That export has no plays in it.');
+        if (firstDay && firstDay < result.plays[0].day) result.firstDay = firstDay;
         setData(result);
         if (save) {
           const plays = result.plays;
@@ -56,7 +60,7 @@ export default function App() {
     try {
       const res = await fetch(`${import.meta.env.BASE_URL}sample-data.zip`);
       if (!res.ok) throw new Error();
-      load([new File([await res.blob()], 'sample-data.zip')], false);
+      load([new File([await res.blob()], 'sample-data.zip')], false, SAMPLE_FIRST_DAY);
     } catch {
       setError("The sample data couldn't be loaded. Please try again.");
     }

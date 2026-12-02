@@ -359,3 +359,78 @@ export function searchIndex(index: SearchItem[], query: string, n = 8): SearchIt
     .slice(0, n)
     .map((s) => s.item);
 }
+
+export interface PeriodPoint {
+  period: string;
+  /** Total plays or hours in the period. */
+  total: number;
+  /** Total divided by the days of the period that fall inside the selected range. */
+  perDay: number;
+}
+
+/** Plays or hours for every month or year in range, with a per-day average that handles partial periods. */
+export function periodTotals(plays: Play[], from: string, to: string, unit: Unit, metric: Metric): PeriodPoint[] {
+  const periods = periodsBetween(from, to, unit);
+  const totals = new Map(periods.map((p) => [p, 0]));
+  const days = new Map(periods.map((p) => [p, 0]));
+  for (const d of daysBetween(from, to)) {
+    const k = unit === 'month' ? d.slice(0, 7) : d.slice(0, 4);
+    days.set(k, (days.get(k) ?? 0) + 1);
+  }
+  for (const p of plays) {
+    const k = periodOf(p, unit);
+    if (totals.has(k)) totals.set(k, totals.get(k)! + weight(p, metric));
+  }
+  return periods.map((period) => {
+    const total = totals.get(period)!;
+    const n = days.get(period) ?? 0;
+    return { period, total, perDay: n ? total / n : 0 };
+  });
+}
+
+export interface NewListening {
+  /** First and last day being described. */
+  from: string;
+  to: string;
+  /** Days of listening history before `from` (0 when there is nothing to compare with). */
+  daysBefore: number;
+  /** The most played item heard for the first time ever in the range. */
+  fresh: (Ranked & { value: number }) | null;
+  /**
+   * Among items heard before, the one whose total in the range is furthest above its average for a stretch
+   * of the same length before it (earlier totals spread evenly over all earlier days, then scaled to the range).
+   */
+  growth: (Ranked & { value: number; average: number; delta: number }) | null;
+}
+
+/** "New listening" for `from`..`to`. `allPlays` must cover all time and be sorted. */
+export function newListening(allPlays: Play[], from: string, to: string, by: Dim, metric: Metric, genres?: GenreMap): NewListening {
+  const before: Play[] = [];
+  const current: Play[] = [];
+  for (const p of allPlays) {
+    if (p.day > to) break;
+    if (p.day < from) before.push(p);
+    else current.push(p);
+  }
+  const daysBefore = before.length ? daysBetween(before[0].day, from).length - 1 : 0;
+  const rangeDays = daysBetween(from, to).length;
+  const earlier = new Map<string, number>();
+  for (const p of before) {
+    const k = itemKey(p, by, genres);
+    if (k !== null) earlier.set(k, (earlier.get(k) ?? 0) + weight(p, metric));
+  }
+  let fresh: NewListening['fresh'] = null;
+  let growth: NewListening['growth'] = null;
+  for (const r of topBy(current, by, metric, Infinity, genres)) {
+    const value = r[metric];
+    const prior = earlier.get(r.key);
+    if (prior === undefined) {
+      if (!fresh) fresh = { ...r, value };
+    } else if (daysBefore > 0) {
+      const average = (prior / daysBefore) * rangeDays;
+      const delta = value - average;
+      if (delta > 0 && (!growth || delta > growth.delta)) growth = { ...r, value, average, delta };
+    }
+  }
+  return { from, to, daysBefore, fresh, growth };
+}

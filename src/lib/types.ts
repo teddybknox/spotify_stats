@@ -32,4 +32,6 @@ export interface ParseResult {
   format: ExportFormat;
   files: string[];
   skippedRecords: number;
+  /** Day the dashboard's range starts on when it should differ from the first play (the sample data). */
+  firstDay?: string;
 }

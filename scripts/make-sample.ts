@@ -3,14 +3,16 @@
  *
  * Usage: npx tsx scripts/make-sample.ts <export.zip | folder | Streaming_History_Audio_*.json> ...
  *
- * Keeps plays from 2021-01-01 through 2026-11-30 (UTC), and only the fields the app reads, so no IP address,
+ * Keeps plays from Jan 1, 2021 through 2026-11-30 (UTC), and only the fields the app reads, so no IP address,
  * country, device or other account details end up on the site.
  */
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { strToU8, unzipSync, zipSync } from 'fflate';
 
-const FROM = '2021-01-01T00:00:00Z';
+// Spotify times are UTC. Starting at 10:00 UTC (midnight in Hawaii) means the sample opens on Jan 1, 2021
+// in every US time zone instead of showing a few New Year's Eve plays on Dec 31, 2020.
+const FROM = '2021-01-01T10:00:00Z';
 const TO = '2026-12-01T00:00:00Z';
 const KEEP = [
   'ts',
