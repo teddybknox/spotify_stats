@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
+import { track, useSectionTime } from '../lib/analytics';
 import { ShareIcon, StoryOverlay, useShareInfo, type StoryPage } from './Share';
 
 interface Props {
@@ -14,8 +15,10 @@ interface Props {
 export default function Card({ title, subtitle, controls, wide, storyPages, children }: Props) {
   const canShare = useShareInfo() !== null;
   const [sharing, setSharing] = useState(false);
+  const ref = useRef<HTMLElement>(null);
+  useSectionTime(ref, title);
   return (
-    <section className={`card${wide ? ' wide' : ''}`}>
+    <section ref={ref} className={`card${wide ? ' wide' : ''}`}>
       <header className="card-head">
         <div className="card-title">
           <h2>{title}</h2>
@@ -25,7 +28,10 @@ export default function Card({ title, subtitle, controls, wide, storyPages, chil
           <div className="card-controls">
             {controls}
             {canShare && (
-              <button className="share-btn" onClick={() => setSharing(true)} aria-label={`Share ${title} as a story card`} title="Share as a story card">
+              <button className="share-btn" onClick={() => {
+                  track('Share', { section: title });
+                  setSharing(true);
+                }} aria-label={`Share ${title} as a story card`} title="Share as a story card">
                 <ShareIcon />
                 <span>Share</span>
               </button>

@@ -17,6 +17,7 @@ import { loadGenres } from '../lib/deezer';
 import { loadReleaseYears, type YearMap } from '../lib/releases';
 import { fmtDay } from '../lib/format';
 import type { ParseResult } from '../lib/types';
+import { track, useTrackChange } from '../lib/analytics';
 
 interface Props {
   data: ParseResult;
@@ -86,6 +87,10 @@ export default function Dashboard({ data, onReset }: Props) {
   const [metric, setMetric] = useState<Metric>('plays');
   useEffect(() => setFocusBy(filters.focus?.by ?? null), [filters.focus]);
   const [unit, setUnit] = useState<Unit>('month');
+  useTrackChange('Show by', dim);
+  useTrackChange('Measure', metric);
+  useTrackChange('Group by', unit);
+  useTrackChange('Music or podcasts', filters.kind);
 
   // Everything except the date range and focus: used where "all time" context matters.
   const kindPlays = useMemo(
@@ -224,7 +229,10 @@ export default function Dashboard({ data, onReset }: Props) {
               metric={metric}
               kind={filters.kind}
               range={range}
-              onOpen={() => setSummarySeen(true)}
+              onOpen={() => {
+                track('Summary card');
+                setSummarySeen(true);
+              }}
             />
           </ShareContext.Provider>
           <button className="ghost" onClick={onReset}>
@@ -250,7 +258,10 @@ export default function Dashboard({ data, onReset }: Props) {
           <SearchBox
             index={searchIdx}
             kind={filters.kind}
-            onPick={(focus) => setFilters({ ...filters, focus })}
+            onPick={(focus) => {
+              track('Search pick', { type: focus.by });
+              setFilters({ ...filters, focus });
+            }}
             onActivate={() => setSearching(true)}
             genresLoading={wantGenres && genreProgress.total >= 0 && genreProgress.done < genreProgress.total}
           />
@@ -324,7 +335,7 @@ export default function Dashboard({ data, onReset }: Props) {
       </ShareContext.Provider>
 
       <footer className="foot muted">
-        Your listening data never leaves this browser tab. Times are shown in your current time zone.
+        Your listening data never leaves this browser tab. Anonymous visit counts (no cookies) help improve the site. Times are shown in your current time zone.
         {isMusic && ' Artist pictures and album covers come from Deezer, and release years from MusicBrainz (else Deezer): only the names are sent to look them up. Genres were classified by Claude.'}
       </footer>
     </div>
