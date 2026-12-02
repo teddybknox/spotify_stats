@@ -185,26 +185,32 @@ describe('periodTotals', () => {
 });
 
 describe('newListening', () => {
+  const many = (n: number, year: number, artist: string, month = 3) =>
+    Array.from({ length: n }, (_, i) => play(`${year}-0${month}-01T12:00:00Z`.replace('01T', `${String(1 + (i % 28)).padStart(2, '0')}T`), artist, artist.toLowerCase()));
   const hist = [
-    play('2021-06-01T12:00:00Z', 'Old', 'o'),
-    play('2022-06-01T12:00:00Z', 'Old', 'o'),
-    play('2022-06-02T12:00:00Z', 'Grower', 'g'),
-    ...Array.from({ length: 5 }, (_, i) => play(`2023-03-0${i + 1}T12:00:00Z`, 'Grower', 'g')),
-    ...Array.from({ length: 9 }, (_, i) => play(`2023-04-0${i + 1}T12:00:00Z`, 'Fresh', 'f')),
-    play('2023-05-01T12:00:00Z', 'Old', 'o'),
-  ];
-  it('finds the biggest new item and the biggest jump over the earlier average for the same length', () => {
+    ...many(30, 2021, 'Steady'),
+    ...many(30, 2022, 'Steady'),
+    ...many(1, 2021, 'Tiny'),
+    ...many(1, 2022, 'Grower'),
+    ...many(40, 2023, 'Steady'),
+    ...many(20, 2023, 'Tiny'),
+    ...many(9, 2023, 'Fresh', 4),
+  ].sort((a, b) => a.ts - b.ts);
+  it('finds the biggest new item and the biggest % rise over an earlier average of at least 10 plays', () => {
     const r = newListening(hist, '2023-01-01', '2023-12-31', 'artist', 'plays');
     expect(r.fresh?.label).toBe('Fresh');
     expect(r.fresh?.value).toBe(9);
-    // New artists don't count as growth.
-    expect(r.growth?.label).toBe('Grower');
-    expect(r.daysBefore).toBe(579);
-    expect(r.growth?.average).toBeCloseTo((1 / 579) * 365);
+    // Tiny rose far more in percent, but its earlier average is under 10 plays a year.
+    expect(r.growth?.label).toBe('Steady');
+    expect(r.growth?.pct).toBeGreaterThan(0);
+    expect(r.growth?.pct).toBeCloseTo(((40 - r.growth!.average) / r.growth!.average) * 100);
   });
-  it('ignores plays after the range and has nothing to compare at the start', () => {
+  it('uses a lower bar for tracks', () => {
+    const r = newListening(hist, '2023-01-01', '2023-12-31', 'track', 'plays');
+    expect(r.growth?.label).toBe('steady');
+  });
+  it('has nothing to compare at the start', () => {
     const r = newListening(hist, '2021-01-01', '2021-12-31', 'artist', 'plays');
-    expect(r.fresh?.label).toBe('Old');
     expect(r.growth).toBeNull();
     expect(r.daysBefore).toBe(0);
   });

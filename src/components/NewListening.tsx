@@ -32,6 +32,11 @@ const SINGULAR: Record<Dim, { music: string; podcast: string }> = {
 };
 
 const minutes = (hours: number) => fmtInt((hours * HOUR_MS) / 60_000);
+/** "1,250 minutes (20.8 hours)" */
+const minutesAndHours = (hours: number) => {
+  const h = hours >= 100 ? fmtInt(hours) : hours.toFixed(1);
+  return `${minutes(hours)} minutes (${h} ${h === '1.0' ? 'hour' : 'hours'})`;
+};
 
 function Name({ r, by }: { r: Ranked; by: Dim }) {
   return (
@@ -81,7 +86,7 @@ export default function NewListening({ allPlays, from, to, allTime, rangeLabel, 
   const noun = SINGULAR[by][kind];
   const when = d.when;
   const them = by === 'artist' && kind === 'music' ? 'them' : 'it';
-  const amount = (v: number) => (metric === 'plays' ? `${fmtInt(v)} ${Math.round(v) === 1 ? 'time' : 'times'}` : `${minutes(v)} minutes`);
+  const amount = (v: number) => (metric === 'plays' ? `${fmtInt(v)} ${Math.round(v) === 1 ? 'time' : 'times'}` : minutesAndHours(v));
   const { fresh, growth } = res;
 
   return (
@@ -110,7 +115,7 @@ export default function NewListening({ allPlays, from, to, allTime, rangeLabel, 
             <>
               {metric === 'plays' ? 'You played ' : 'You listened to '}
               <Name r={growth} by={by} /> {metric === 'plays' ? amount(growth.value) : `for ${amount(growth.value)}`} in {when},{' '}
-              {metric === 'plays' ? fmtInt(growth.delta) : `${minutes(growth.delta)} minutes`} more than {d.avg ? `your previous ${d.avg} average` : 'your previous average for a stretch this long'}.
+              {fmtInt(growth.pct)}% more than {d.avg ? `your previous ${d.avg} average` : 'your previous average for a stretch this long'}.
             </>
           ) : (
             <span className="muted">
