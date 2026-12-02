@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Upload from './components/Upload';
 import Dashboard from './components/Dashboard';
 import type { ParseResult } from './lib/types';
+import { track } from './lib/analytics';
 import { deleteSaved, listSaved, loadSaved, saveUpload, type SavedMeta } from './lib/saved';
 
 /** The sample covers Jan 1, 2021 onwards, even if the first play lands on Jan 2 in some time zones. */
@@ -18,7 +19,7 @@ export default function App() {
   }, []);
   useEffect(refreshSaved, [refreshSaved]);
 
-  const load = (files: File[], save = true, firstDay?: string) => {
+  const load = (files: File[], save = true, firstDay?: string, source = 'upload') => {
     setLoading(true);
     setError(null);
     const worker = new Worker(new URL('./lib/parse.worker.ts', import.meta.url), { type: 'module' });
@@ -27,7 +28,11 @@ export default function App() {
       worker.terminate();
       if (e.data.ok) {
         const result: ParseResult = e.data.result;
-        if (!result.plays.length) return setError('That export has no plays in it.');
+        if (!result.plays.length) {
+          track('Load failed', { source, reason: 'no plays' });
+          return setError('That export has no plays in it.');
+        }
+        track('Load data', { source, format: result.format });
         if (firstDay && firstDay < result.plays[0].day) result.firstDay = firstDay;
         setData(result);
         if (save) {
@@ -36,11 +41,15 @@ export default function App() {
             refreshSaved,
           );
         }
-      } else setError(e.data.error);
+      } else {
+        track('Load failed', { source, reason: 'unreadable' });
+        setError(e.data.error);
+      }
     };
     worker.onerror = (e) => {
       setLoading(false);
       worker.terminate();
+      track('Load failed', { source, reason: 'error' });
       setError(e.message || 'Something went wrong reading that file.');
     };
     worker.postMessage(files);
@@ -48,7 +57,7 @@ export default function App() {
 
   const openSaved = async (id: string) => {
     const files = await loadSaved(id);
-    if (files) load(files, false);
+    if (files) load(files, false, undefined, 'saved');
     else {
       setError('That saved file could not be opened. Please choose it again.');
       refreshSaved();
@@ -60,7 +69,7 @@ export default function App() {
     try {
       const res = await fetch(`${import.meta.env.BASE_URL}sample-data.zip`);
       if (!res.ok) throw new Error();
-      load([new File([await res.blob()], 'sample-data.zip')], false, SAMPLE_FIRST_DAY);
+      load([new File([await res.blob()], 'sample-data.zip')], false, SAMPLE_FIRST_DAY, 'sample');
     } catch {
       setError("The sample data couldn't be loaded. Please try again.");
     }

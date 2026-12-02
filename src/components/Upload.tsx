@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { SavedMeta } from '../lib/saved';
 import { fmtDay, fmtInt } from '../lib/format';
+import { useSectionTime } from '../lib/analytics';
 
 interface Props {
   onFiles: (files: File[]) => void;
@@ -18,6 +19,8 @@ const fmtSaved = (t: number) => new Date(t).toLocaleDateString(undefined, { mont
 export default function Upload({ onFiles, loading, error, saved, onOpenSaved, onForget, onSample }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
+  const page = useRef<HTMLElement>(null);
+  useSectionTime(page, 'Landing page');
 
   const take = (list: FileList | null) => {
     const files = list ? [...list] : [];
@@ -25,7 +28,7 @@ export default function Upload({ onFiles, loading, error, saved, onOpenSaved, on
   };
 
   return (
-    <main className="upload-page">
+    <main ref={page} className="upload-page">
       <h1>Listening stats</h1>
       <p className="lede">
         Drop in the <code>my_spotify_data.zip</code> that Spotify emails you and see your top artists, tracks and
@@ -128,6 +131,14 @@ export default function Upload({ onFiles, loading, error, saved, onOpenSaved, on
         <p>
           Your file is opened right here in your browser and never uploaded to a server. A copy is kept in this
           browser so you can reopen it later, and you can remove it any time.
+        </p>
+        <p>
+          To see how the site is used, it counts visits with{' '}
+          <a href="https://umami.is" target="_blank" rel="noreferrer">
+            Umami
+          </a>
+          , which uses no cookies and doesn't identify you: page views, rough location (country and region), device
+          type, and which panels are viewed and for how long. Nothing from your Spotify data is ever sent.
         </p>
       </section>
     </main>
