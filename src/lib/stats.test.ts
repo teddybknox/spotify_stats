@@ -171,3 +171,41 @@ describe('topBy decade', () => {
     ]);
   });
 });
+
+import { newListening, periodTotals } from './stats';
+
+describe('periodTotals', () => {
+  it('totals each month and averages over the days inside the range', () => {
+    const rows = periodTotals(plays.filter((p) => p.kind === 'music'), '2023-01-01', '2023-02-28', 'month', 'plays');
+    expect(rows.map((r) => r.period)).toEqual(['2023-01', '2023-02']);
+    expect(rows[0].total).toBe(6);
+    expect(rows[0].perDay).toBeCloseTo(6 / 31);
+    expect(rows[1].total).toBe(0);
+  });
+});
+
+describe('newListening', () => {
+  const hist = [
+    play('2021-06-01T12:00:00Z', 'Old', 'o'),
+    play('2022-06-01T12:00:00Z', 'Old', 'o'),
+    play('2022-06-02T12:00:00Z', 'Grower', 'g'),
+    ...Array.from({ length: 5 }, (_, i) => play(`2023-03-0${i + 1}T12:00:00Z`, 'Grower', 'g')),
+    ...Array.from({ length: 9 }, (_, i) => play(`2023-04-0${i + 1}T12:00:00Z`, 'Fresh', 'f')),
+    play('2023-05-01T12:00:00Z', 'Old', 'o'),
+  ];
+  it('finds the biggest new item and the biggest jump over the earlier average for the same length', () => {
+    const r = newListening(hist, '2023-01-01', '2023-12-31', 'artist', 'plays');
+    expect(r.fresh?.label).toBe('Fresh');
+    expect(r.fresh?.value).toBe(9);
+    // New artists don't count as growth.
+    expect(r.growth?.label).toBe('Grower');
+    expect(r.daysBefore).toBe(579);
+    expect(r.growth?.average).toBeCloseTo((1 / 579) * 365);
+  });
+  it('ignores plays after the range and has nothing to compare at the start', () => {
+    const r = newListening(hist, '2021-01-01', '2021-12-31', 'artist', 'plays');
+    expect(r.fresh?.label).toBe('Old');
+    expect(r.growth).toBeNull();
+    expect(r.daysBefore).toBe(0);
+  });
+});

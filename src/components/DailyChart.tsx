@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import Card, { Segmented } from './Card';
 import { TipBox, TipCloseProvider, useTapTip } from './ChartTooltip';
-import { dailyTotals, type Metric } from '../lib/stats';
-import { fmtAxis, fmtDay, fmtMeasure, fmtMonthShort, niceStep } from '../lib/format';
+import { periodTotals, type Metric, type Unit } from '../lib/stats';
+import { fmtAxis, fmtMeasure, fmtPeriod, fmtPeriodShort, niceStep } from '../lib/format';
 import { usePalette } from '../lib/theme';
 import type { Play } from '../lib/types';
 
@@ -12,94 +12,98 @@ interface Props {
   from: string;
   to: string;
   metric: Metric;
+  unit: Unit;
 }
 
-export default function DailyChart({ plays, from, to, metric }: Props) {
-  const [window, setWindow] = useState(7);
+type Mode = 'total' | 'perDay';
+
+/** Plays or hours listened for each month or year: the total, or the average per day. */
+export default function DailyChart({ plays, from, to, metric, unit }: Props) {
+  const [mode, setMode] = useState<Mode>('total');
   const pal = usePalette();
   const tip = useTapTip();
-  const data = useMemo(() => dailyTotals(plays, from, to, window, metric), [plays, from, to, window, metric]);
-  const long = data.length > 400;
+  const data = useMemo(() => periodTotals(plays, from, to, unit, metric), [plays, from, to, unit, metric]);
   const ticks = useMemo(() => {
-    const max = Math.max(0, ...data.map((d) => d.avg));
-    const step = metric === 'plays' ? Math.max(1, niceStep(max)) : niceStep(max);
+    const max = Math.max(0, ...data.map((d) => d[mode]));
+    const step = metric === 'plays' && mode === 'total' ? Math.max(1, niceStep(max)) : niceStep(max);
     const out: number[] = [0];
     while (out[out.length - 1] < max - 1e-9) out.push(+(out[out.length - 1] + step).toFixed(6));
     if (out.length === 1) out.push(step);
     return out;
-  }, [data, metric]);
+  }, [data, metric, mode]);
+
+  const what = metric === 'plays' ? 'Plays' : 'Hours listened';
+  const fmtVal = (v: number, m: Mode) =>
+    metric === 'plays' && m === 'perDay' ? `${v.toFixed(1)} plays` : fmtMeasure(v, metric);
 
   return (
     <Card
       wide
-      title={metric === 'plays' ? 'Plays per day' : 'Hours listened per day'}
-      subtitle={window > 1 ? `${window}-day moving average` : 'Each day on its own'}
+      title={mode === 'total' ? `${what} per ${unit}` : `${what} per day`}
+      subtitle={mode === 'total' ? `Total for each ${unit}.` : `Daily average for each ${unit}, counting days with no listening.`}
       controls={
         <Segmented
-          label="Smoothing"
-          value={window}
-          onChange={setWindow}
+          label="Show"
+          value={mode}
+          onChange={setMode}
           options={[
-            { value: 1, label: 'Daily' },
-            { value: 7, label: '7 days' },
-            { value: 30, label: '30 days' },
-            { value: 90, label: '90 days' },
+            { value: 'total', label: `Total per ${unit}` },
+            { value: 'perDay', label: 'Daily average' },
           ]}
         />
       }
     >
       <div className="chart" style={{ height: 280 }}>
         <TipCloseProvider value={tip.close}>
-        <ResponsiveContainer>
-          <LineChart {...tip.chartProps} data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
-            <CartesianGrid stroke={pal.grid} vertical={false} />
-            <XAxis
-              dataKey="day"
-              stroke={pal.axis}
-              tick={{ fontSize: 12, fill: pal.axis }}
-              tickLine={false}
-              minTickGap={40}
-              tickFormatter={(d: string) => (long ? fmtMonthShort(d.slice(0, 7)) : fmtDay(d).replace(/, \d{4}$/, ''))}
-            />
-            <YAxis
-              stroke={pal.axis}
-              tick={{ fontSize: 12, fill: pal.axis }}
-              tickLine={false}
-              axisLine={false}
-              width={56}
-              domain={[0, ticks[ticks.length - 1]]}
-              ticks={ticks}
-              tickFormatter={(v: number) => fmtAxis(v, metric)}
-            />
-            <Tooltip
-              {...tip.tooltipProps}
-              cursor={{ stroke: pal.axis, strokeDasharray: '3 3' }}
-              content={({ active, payload }) => {
-                if (!active || !payload?.length) return null;
-                const p = payload[0].payload as (typeof data)[number];
-                const avg = metric === 'plays' ? `${p.avg.toFixed(1)} plays` : fmtMeasure(p.avg, metric);
-                return (
-                  <TipBox
-                    title={fmtDay(p.day)}
-                    rows={[
-                      ...(window > 1 ? [{ label: `${window}-day average`, value: avg, color: pal.series[0] }] : []),
-                      { label: 'That day', value: fmtMeasure(p.value, metric) },
-                    ]}
-                  />
-                );
-              }}
-            />
-            <Line
-              type="monotoneX"
-              dataKey="avg"
-              stroke={pal.series[0]}
-              strokeWidth={2}
-              dot={false}
-              activeDot={{ r: 4, stroke: pal.surface, strokeWidth: 2 }}
-              isAnimationActive={false}
-            />
-          </LineChart>
-        </ResponsiveContainer>
+          <ResponsiveContainer>
+            <LineChart {...tip.chartProps} data={data} margin={{ top: 8, right: 12, bottom: 0, left: 0 }}>
+              <CartesianGrid stroke={pal.grid} vertical={false} />
+              <XAxis
+                dataKey="period"
+                stroke={pal.axis}
+                tick={{ fontSize: 12, fill: pal.axis }}
+                tickLine={false}
+                minTickGap={unit === 'month' ? 30 : 4}
+                tickFormatter={fmtPeriodShort}
+              />
+              <YAxis
+                stroke={pal.axis}
+                tick={{ fontSize: 12, fill: pal.axis }}
+                tickLine={false}
+                axisLine={false}
+                width={56}
+                domain={[0, ticks[ticks.length - 1]]}
+                ticks={ticks}
+                tickFormatter={(v: number) => fmtAxis(v, metric)}
+              />
+              <Tooltip
+                {...tip.tooltipProps}
+                cursor={{ stroke: pal.axis, strokeDasharray: '3 3' }}
+                content={({ active, payload }) => {
+                  if (!active || !payload?.length) return null;
+                  const p = payload[0].payload as (typeof data)[number];
+                  return (
+                    <TipBox
+                      title={fmtPeriod(p.period)}
+                      rows={[
+                        { label: `Total`, value: fmtVal(p.total, 'total'), color: mode === 'total' ? pal.series[0] : undefined },
+                        { label: 'Per day', value: fmtVal(p.perDay, 'perDay'), color: mode === 'perDay' ? pal.series[0] : undefined },
+                      ]}
+                    />
+                  );
+                }}
+              />
+              <Line
+                type="monotoneX"
+                dataKey={mode}
+                stroke={pal.series[0]}
+                strokeWidth={2}
+                dot={data.length <= 24 ? { r: 3, fill: pal.series[0], strokeWidth: 0 } : false}
+                activeDot={{ r: 4, stroke: pal.surface, strokeWidth: 2 }}
+                isAnimationActive={false}
+              />
+            </LineChart>
+          </ResponsiveContainer>
         </TipCloseProvider>
       </div>
     </Card>

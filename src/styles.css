@@ -75,7 +75,10 @@ code { font-size: 0.9em; background: var(--accent-soft); padding: 1px 5px; borde
 .sample-btn:hover, .sample-btn:focus-visible { filter: brightness(1.08); outline: none; }
 @media (max-width: 600px) { .sample { flex-direction: column; align-items: stretch; } }
 .soon { font-size: 0.88rem; margin: 10px 0 0; }
-.help { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 36px; }
+.help { display: grid; grid-template-columns: 1fr; gap: 24px; margin-top: 36px; }
+.privacy { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border); }
+.privacy h2 { font-size: 1rem; margin: 0; }
+.privacy p { color: var(--text-2); font-size: 0.92rem; margin: 6px 0 0; }
 .help p { color: var(--text-2); font-size: 0.92rem; margin: 6px 0 0; }
 @media (max-width: 600px) { .help { grid-template-columns: 1fr; } }
 
@@ -502,3 +505,12 @@ code { font-size: 0.9em; background: var(--accent-soft); padding: 1px 5px; borde
 .spl.big .spl-name { font-size: 1.3em; }
 .spl.big .spl-sub { font-size: 0.85em; }
 .spl.big .spl-when { font-size: 1.15em; }
+
+/* New listening panel */
+.nl { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 700px) { .nl { grid-template-columns: 1fr; } }
+.nl-block { background: var(--bg); border-radius: 10px; padding: 14px 16px; }
+.nl-block h3 { margin: 0 0 8px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-2); }
+.nl-row { display: flex; align-items: center; gap: 12px; }
+.nl-row p { margin: 0; font-size: 1rem; line-height: 1.45; }
+.nl-row .thumb { flex: none; width: 56px; height: 56px; }

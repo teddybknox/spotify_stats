@@ -7,6 +7,7 @@ import DailyChart from './DailyChart';
 import TopOverTime from './TopOverTime';
 import Heatmap from './Heatmap';
 import DiscoveryChart from './DiscoveryChart';
+import NewListening from './NewListening';
 import PeriodTable from './PeriodTable';
 import GenreTree from './GenreTree';
 import SummaryCard from './SummaryCard';
@@ -70,7 +71,7 @@ export default function Dashboard({ data, onReset }: Props) {
     [rawPlays, releaseYears],
   );
 
-  const minDay = plays[0].day;
+  const minDay = data.firstDay ?? plays[0].day;
   const maxDay = plays[plays.length - 1].day;
   const years = useMemo(() => [...new Set(plays.map((p) => p.year))].sort((a, b) => a - b), [plays]);
   const hasPodcasts = useMemo(() => plays.some((p) => p.kind === 'podcast'), [plays]);
@@ -283,7 +284,7 @@ export default function Dashboard({ data, onReset }: Props) {
           note={dimNote}
         />
         <Heatmap plays={filtered} metric={metric} />
-        <DailyChart plays={filtered} from={filters.from} to={filters.to} metric={metric} />
+        <DailyChart plays={filtered} from={filters.from} to={filters.to} metric={metric} unit={unit} />
         <DiscoveryChart
           allPlays={filters.focus && filters.focus.by !== viewDim ? yearPlays : kindPlays}
           from={filters.from}
@@ -305,6 +306,19 @@ export default function Dashboard({ data, onReset }: Props) {
           isMusic={isMusic}
           unit={unit}
           onPick={(focus) => setFilters({ ...filters, focus })}
+        />
+        <NewListening
+          allPlays={filters.focus && filters.focus.by !== viewDim ? yearPlays : kindPlays}
+          from={filters.from}
+          to={filters.to}
+          allTime={filters.from <= minDay && filters.to >= maxDay}
+          rangeLabel={range}
+          by={viewDim}
+          metric={metric}
+          unit={unit}
+          kind={filters.kind}
+          genres={genres}
+          showThumbs={isMusic}
         />
       </div>
       </ShareContext.Provider>
