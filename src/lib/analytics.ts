@@ -3,9 +3,9 @@ import { useEffect, useRef, type RefObject } from 'react';
 /**
  * Visitor stats go to Umami Cloud (cookie-free). Only page views and the events below are sent:
  * never anything from someone's listening history.
- * The website ID comes from the Umami dashboard (Settings > Websites > Edit). Empty = analytics off.
+ * The website ID comes from the Umami dashboard (Settings > Websites > Edit). It is public: it shows in the page anyway.
  */
-const UMAMI_WEBSITE_ID: string = import.meta.env.VITE_UMAMI_WEBSITE_ID || '';
+const UMAMI_WEBSITE_ID: string = import.meta.env.VITE_UMAMI_WEBSITE_ID || 'f9e01f96-08aa-42bf-a866-d3012a353f5a';
 const UMAMI_SCRIPT = 'https://cloud.umami.is/script.js';
 /** Only the live site is counted, not local copies. */
 const LIVE_HOST = 'teddybknox.github.io';
