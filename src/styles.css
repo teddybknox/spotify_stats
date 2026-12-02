@@ -466,46 +466,39 @@ code { font-size: 0.9em; background: var(--accent-soft); padding: 1px 5px; borde
 .wr-stats .wr-label { white-space: nowrap; font-size: 0.66em; }
 .story-inner:has(> .wrapped) { height: 100%; }
 
-/* "Top of each month/year" on a story card */
-.sp-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5cqw 4.5cqw; }
-.sp-grid.one { grid-template-columns: minmax(0, 1fr); }
-.sp-block header {
-  display: flex; justify-content: space-between; align-items: baseline; gap: 2cqw;
-  padding-bottom: 1.5cqw; margin-bottom: 2cqw; border-bottom: 1px solid var(--border);
-}
-.sp-block header strong { font-size: 1.25em; letter-spacing: -0.01em; }
-.sp-block header span, .sp-when span { color: var(--text-2); font-size: 0.8em; font-variant-numeric: tabular-nums; }
-.sp-block ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2.2cqw; }
-.sp-block li { display: flex; align-items: center; gap: 2.2cqw; min-width: 0; }
-.sp-block .thumb { width: 10.5cqw; height: 10.5cqw; border-radius: 1.5cqw; }
-.sp-block .thumb.artist { border-radius: 50%; }
-.sp-grid.one .thumb { width: 14cqw; height: 14cqw; }
-.sp-text { display: flex; flex-direction: column; min-width: 0; }
-.sp-label {
-  font-weight: 600; font-size: 0.88em; line-height: 1.2;
-  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere;
-}
-.sp-kind { font-size: 0.7em; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sp-grid.one .sp-label { font-size: 1em; }
-.sp-grid.one .sp-kind { font-size: 0.8em; }
-.sp-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.8cqw; }
-.sp-rows li { display: flex; align-items: center; gap: 2cqw; min-width: 0; }
-.sp-when { flex: none; width: 21cqw; display: flex; flex-direction: column; line-height: 1.15; }
-.sp-when strong { font-size: 0.88em; }
-.sp-rows .thumb { flex: none; width: 9cqw; height: 9cqw; border-radius: 1.3cqw; }
-.sp-rows .thumb.artist { border-radius: 50%; }
-.sp-name { flex: 1; min-width: 0; font-weight: 600; font-size: 0.88em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sp-rows li > .thumb:empty:not(.loading) { background: transparent; }
 /* Content shorter than the card: centre it, and let period blocks spread out to fill the height. */
 .story-inner.fill { min-height: 100%; display: flex; flex-direction: column; justify-content: center; }
-.story-inner.fill:has(.sp-grid, .sp-rows) { justify-content: flex-start; }
-.story-inner.fill .sp-grid { flex: 1; align-content: space-evenly; }
-.story-inner.fill .sp-rows { flex: 1; align-content: space-between; }
-/* 5 to 8 periods: smaller pictures and one line per name, so four rows fit */
-.sp-grid.tight { gap: 3.5cqw 4.5cqw; }
-.sp-grid.tight .sp-block header { padding-bottom: 1cqw; margin-bottom: 1.5cqw; }
-.sp-grid.tight .sp-block header strong { font-size: 1.1em; }
-.sp-grid.tight .sp-block ul { gap: 1.4cqw; }
-.sp-grid.tight .thumb { width: 8cqw; height: 8cqw; }
-.sp-grid.tight .sp-label { -webkit-line-clamp: 1; font-size: 0.82em; }
-.sp-grid.tight .sp-kind { font-size: 0.66em; }
+.story-inner.fill:has(.spl) { justify-content: flex-start; }
+.story-inner.fill .spl { flex: 1; align-content: space-between; }
+
+/* "Top of each month/year" story cards: one list per artist / album / song */
+.spl { list-style: none; margin: 0; padding: 0; display: grid; gap: 3cqw; }
+.spl li { display: flex; align-items: center; gap: 3.5cqw; min-width: 0; }
+.spl-when { flex: none; width: 15cqw; font-weight: 700; font-variant-numeric: tabular-nums; }
+.spl .thumb { flex: none; width: 15cqw; height: 15cqw; border-radius: 2cqw; box-shadow: 0 1cqw 3cqw rgb(0 0 0 / 0.4); }
+.spl .thumb.artist { border-radius: 50%; }
+.spl-text { display: flex; flex-direction: column; min-width: 0; }
+.spl-name {
+  font-weight: 650; font-size: 1.08em; line-height: 1.2;
+  overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere;
+}
+.spl-sub { font-size: 0.78em; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spl.mid { gap: 2.2cqw; }
+.spl.mid .thumb { width: 11cqw; height: 11cqw; }
+.spl.mid .spl-name { font-size: 0.95em; -webkit-line-clamp: 1; }
+.spl.small { gap: 1.4cqw; }
+.spl.small .thumb { width: 8cqw; height: 8cqw; border-radius: 1.3cqw; }
+.spl.small .spl-when { width: 19cqw; font-size: 0.8em; }
+.spl.small .spl-name { font-size: 0.85em; -webkit-line-clamp: 1; }
+.spl.small .spl-sub { font-size: 0.7em; }
+
+/* Switching between story cards */
+.story-pages { display: flex; gap: 6px; }
+.story-pages button {
+  border: 1px solid #555; background: transparent; color: #ddd; border-radius: 999px; padding: 5px 14px; font-size: 0.87rem;
+}
+.story-pages button.on { background: #fff; color: #111; border-color: #fff; font-weight: 600; }
+.spl.big .thumb { width: 21cqw; height: 21cqw; }
+.spl.big .spl-name { font-size: 1.3em; }
+.spl.big .spl-sub { font-size: 0.85em; }
+.spl.big .spl-when { font-size: 1.15em; }

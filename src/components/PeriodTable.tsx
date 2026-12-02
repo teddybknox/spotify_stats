@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import Card from './Card';
 import Thumb from './Thumb';
-import { StorySwitch } from './Share';
+import type { StoryPage } from './Share';
 import { fmtMeasure, fmtMonth } from '../lib/format';
 import { topPerPeriod, type Focus, type Metric, type Ranked, type Unit } from '../lib/stats';
 import type { Play } from '../lib/types';
@@ -60,89 +60,66 @@ function Art({ r, kind }: { r: Ranked; kind: 'artist' | 'album' | 'track' }) {
   );
 }
 
-/** Story card version: one block per period with full names, laid out to fill a phone-shaped card. */
-function StoryPeriods({
+/** Story card version: one row per period for one of artist, album or song, with full names and pictures. */
+function StoryPeriodList({
   rows,
+  kind,
   label,
   metric,
-  isMusic,
   showThumbs,
 }: {
   rows: ReturnType<typeof topPerPeriod>;
+  kind: 'artist' | 'album' | 'track';
   label: (p: string) => string;
   metric: Metric;
-  isMusic: boolean;
   showThumbs: boolean;
 }) {
-  const shown = rows.filter((r) => r.artist);
-  const kinds = (isMusic ? ['artist', 'album', 'track'] : ['artist', 'track']) as ('artist' | 'album' | 'track')[];
-  const noun = { artist: isMusic ? 'Artist' : 'Show', album: 'Album', track: isMusic ? 'Song' : 'Episode' };
+  const shown = rows.filter((r) => r[kind]);
   if (!shown.length) return <p className="empty">Nothing in this range.</p>;
-
-  // Many periods: one row each, with the top artist named and the album and song as covers.
-  if (shown.length > 8) {
-    return (
-      <ol className="sp-rows">
-        {shown.map((r) => (
-          <li key={r.period}>
-            <span className="sp-when">
-              <strong>{label(r.period)}</strong>
-              <span>{fmtMeasure(r[metric], metric)}</span>
-            </span>
-            {showThumbs && <Art r={r.artist!} kind="artist" />}
-            <span className="sp-name">{r.artist!.label}</span>
-            {showThumbs && kinds.slice(1).map((k) => (r[k] ? <Art key={k} r={r[k]!} kind={k} /> : <span key={k} className="thumb" />))}
-          </li>
-        ))}
-      </ol>
-    );
-  }
-
+  const size = shown.length <= 6 ? 'big' : shown.length <= 10 ? 'mid' : 'small';
   return (
-    <div className={`sp-grid${shown.length <= 3 ? ' one' : shown.length > 4 ? ' tight' : ''}`}>
-      {shown.map((r) => (
-        <section key={r.period} className="sp-block">
-          <header>
-            <strong>{label(r.period)}</strong>
-            <span>{fmtMeasure(r[metric], metric)}</span>
-          </header>
-          <ul>
-            {kinds.map((k) => {
-              const it = r[k];
-              if (!it) return null;
-              return (
-                <li key={k}>
-                  {showThumbs && <Art r={it} kind={k} />}
-                  <span className="sp-text">
-                    <span className="sp-label">{it.label}</span>
-                    <span className="sp-kind">
-                      {noun[k]}
-                      {k !== 'artist' && it.sub && ` · ${it.sub}`}
-                    </span>
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
-    </div>
+    <ol className={`spl ${size}`}>
+      {shown.map((r) => {
+        const it = r[kind]!;
+        return (
+          <li key={r.period}>
+            <span className="spl-when">{label(r.period)}</span>
+            {showThumbs && <Art r={it} kind={kind} />}
+            <span className="spl-text">
+              <span className="spl-name">{it.label}</span>
+              <span className="spl-sub">
+                {kind !== 'artist' && it.sub && `${it.sub} · `}
+                {fmtMeasure(it[metric], metric)}
+              </span>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
 export default function PeriodTable({ plays, from, to, metric, showThumbs, onPick, isMusic, unit }: Props) {
   const rows = useMemo(() => topPerPeriod(plays, from, to, unit, metric), [plays, from, to, unit, metric]);
   const label = (period: string) => (unit === 'month' ? fmtMonth(period) : period);
+  // Sharing makes one card each for artists, albums and songs; all three never fit on one.
+  const kinds = (isMusic ? ['artist', 'album', 'track'] : ['artist', 'track']) as ('artist' | 'album' | 'track')[];
+  const names = { artist: isMusic ? ['Artists', 'artist'] : ['Shows', 'show'], album: ['Albums', 'album'], track: isMusic ? ['Songs', 'song'] : ['Episodes', 'episode'] };
+  const storyPages: StoryPage[] = kinds.map((k) => ({
+    tab: names[k][0],
+    title: `Top ${names[k][1]} of each ${unit}`,
+    content: <StoryPeriodList rows={rows} kind={k} label={label} metric={metric} showThumbs={showThumbs} />,
+  }));
 
   return (
     <Card
       wide
+      storyPages={storyPages}
       title={`Top of each ${unit}`}
       subtitle={`Your top ${isMusic ? 'artist, album and track' : 'show and episode'} for every ${unit} in the selected range, by ${
         metric === 'plays' ? 'plays' : 'time'
       }. Click one to focus on it.`}
     >
-      <StorySwitch story={<StoryPeriods rows={rows} label={label} metric={metric} isMusic={isMusic} showThumbs={showThumbs} />}>
       <div className="pt-wrap">
         <table className="pt">
           <thead>
@@ -168,7 +145,6 @@ export default function PeriodTable({ plays, from, to, metric, showThumbs, onPic
           </tbody>
         </table>
       </div>
-      </StorySwitch>
     </Card>
   );
 }
