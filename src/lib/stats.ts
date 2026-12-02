@@ -397,11 +397,18 @@ export interface NewListening {
   /** The most played item heard for the first time ever in the range. */
   fresh: (Ranked & { value: number }) | null;
   /**
-   * Among items heard before, the one whose total in the range is furthest above its average for a stretch
+   * Among items heard before, the one whose total in the range rose the most, in percent, above its average for a stretch
    * of the same length before it (earlier totals spread evenly over all earlier days, then scaled to the range).
    */
-  growth: (Ranked & { value: number; average: number; delta: number }) | null;
+  growth: (Ranked & { value: number; average: number; delta: number; pct: number }) | null;
 }
+
+/**
+ * Smallest earlier average that counts for "biggest growth", so a jump from almost nothing doesn't win:
+ * 10 plays or 1 hour, or 2 plays or 10 minutes for tracks.
+ */
+export const minGrowthBase = (by: Dim, metric: Metric) =>
+  metric === 'plays' ? (by === 'track' ? 2 : 10) : by === 'track' ? 10 / 60 : 1;
 
 /** "New listening" for `from`..`to`. `allPlays` must cover all time and be sorted. */
 export function newListening(allPlays: Play[], from: string, to: string, by: Dim, metric: Metric, genres?: GenreMap): NewListening {
@@ -428,8 +435,10 @@ export function newListening(allPlays: Play[], from: string, to: string, by: Dim
       if (!fresh) fresh = { ...r, value };
     } else if (daysBefore > 0) {
       const average = (prior / daysBefore) * rangeDays;
+      if (average < minGrowthBase(by, metric)) continue;
       const delta = value - average;
-      if (delta > 0 && (!growth || delta > growth.delta)) growth = { ...r, value, average, delta };
+      const pct = (delta / average) * 100;
+      if (delta > 0 && (!growth || pct > growth.pct)) growth = { ...r, value, average, delta, pct };
     }
   }
   return { from, to, daysBefore, fresh, growth };

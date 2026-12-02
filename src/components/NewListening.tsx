@@ -110,7 +110,7 @@ export default function NewListening({ allPlays, from, to, allTime, rangeLabel, 
             <>
               {metric === 'plays' ? 'You played ' : 'You listened to '}
               <Name r={growth} by={by} /> {metric === 'plays' ? amount(growth.value) : `for ${amount(growth.value)}`} in {when},{' '}
-              {metric === 'plays' ? fmtInt(growth.delta) : `${minutes(growth.delta)} minutes`} more than {d.avg ? `your previous ${d.avg} average` : 'your previous average for a stretch this long'}.
+              {fmtInt(growth.pct)}% more than {d.avg ? `your previous ${d.avg} average` : 'your previous average for a stretch this long'}.
             </>
           ) : (
             <span className="muted">
