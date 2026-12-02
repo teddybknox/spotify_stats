@@ -9,12 +9,13 @@ interface Props {
   saved: SavedMeta[];
   onOpenSaved: (id: string) => void;
   onForget: (id: string) => void;
+  onSample: () => void;
 }
 
 const fmtSize = (b: number) => (b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1e3))} KB`);
 const fmtSaved = (t: number) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 
-export default function Upload({ onFiles, loading, error, saved, onOpenSaved, onForget }: Props) {
+export default function Upload({ onFiles, loading, error, saved, onOpenSaved, onForget, onSample }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
 
@@ -25,7 +26,7 @@ export default function Upload({ onFiles, loading, error, saved, onOpenSaved, on
 
   return (
     <main className="upload-page">
-      <h1>Your Spotify listening, all of it</h1>
+      <h1>Listening stats</h1>
       <p className="lede">
         Drop in the <code>my_spotify_data.zip</code> that Spotify emails you and see your top artists, tracks and
         listening habits over the years.
@@ -72,6 +73,15 @@ export default function Upload({ onFiles, loading, error, saved, onOpenSaved, on
           }}
         />
       </div>
+      {!loading && (
+        <div className="sample">
+          <span>While you're waiting for your data to come in, you can try out the app with sample data.</span>
+          <button className="sample-btn" onClick={onSample}>
+            Try it with sample data
+          </button>
+        </div>
+      )}
+      <p className="soon muted">Support for Apple Music data coming soon.</p>
       {saved.length > 0 && !loading && (
         <section className="saved" aria-label="Saved in this browser">
           <h2>Open a file saved in this browser</h2>

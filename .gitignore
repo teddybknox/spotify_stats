@@ -14,3 +14,4 @@ my_spotify_data*/
 
 # Generated from data/releases by scripts/build-releases.ts
 public/releases.json
+!public/sample-data.zip
