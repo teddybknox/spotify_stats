@@ -51,6 +51,17 @@ export default function App() {
     }
   };
 
+  const openSample = async () => {
+    setError(null);
+    try {
+      const res = await fetch(`${import.meta.env.BASE_URL}sample-data.zip`);
+      if (!res.ok) throw new Error();
+      load([new File([await res.blob()], 'sample-data.zip')], false);
+    } catch {
+      setError("The sample data couldn't be loaded. Please try again.");
+    }
+  };
+
   const forget = async (id: string) => {
     await deleteSaved(id);
     refreshSaved();
@@ -59,6 +70,6 @@ export default function App() {
   return data ? (
     <Dashboard data={data} onReset={() => setData(null)} />
   ) : (
-    <Upload onFiles={load} loading={loading} error={error} saved={saved} onOpenSaved={openSaved} onForget={forget} />
+    <Upload onFiles={load} loading={loading} error={error} saved={saved} onOpenSaved={openSaved} onForget={forget} onSample={openSample} />
   );
 }
