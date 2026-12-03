@@ -31,8 +31,7 @@ export default function Upload({ onFiles, loading, error, saved, onOpenSaved, on
     <main ref={page} className="upload-page">
       <h1>Listening stats</h1>
       <p className="lede">
-        Drop in the <code>my_spotify_data.zip</code> that Spotify emails you and see your top artists, tracks and
-        listening habits over the years.
+        Upload your listening data and see your top artists, albums, tracks, and listening habits over the years.
       </p>
 
       <div
@@ -105,7 +104,6 @@ export default function Upload({ onFiles, loading, error, saved, onOpenSaved, on
           </button>
         </div>
       )}
-      <p className="soon muted">Support for Apple Music data coming soon.</p>
       {error && (
         <p className="error" role="alert">
           {error}
@@ -113,17 +111,23 @@ export default function Upload({ onFiles, loading, error, saved, onOpenSaved, on
       )}
 
       <section className="help">
-        <div>
-          <h2>Getting your data</h2>
-          <p>
-            Open your{' '}
+        <h2>How to get your data</h2>
+        <ul>
+          <li>
+            <strong>Spotify:</strong> Open your{' '}
             <a href="https://www.spotify.com/us/account/privacy/" target="_blank" rel="noreferrer">
               Spotify account privacy page
             </a>
-            , tick <em>Extended streaming history</em> and request it. Spotify emails a zip within a few weeks. The quicker <em>Account data</em> export works too, but
-            it only covers the last year.
-          </p>
-        </div>
+            , tick <em>Extended streaming history</em> and request it. Spotify will email you a download link; they say
+            it takes up to 30 days, but it's usually just 2-3.
+          </li>
+          <li>
+            <strong>Apple Music:</strong> support coming soon.
+          </li>
+          <li>
+            <strong>Other data sources:</strong> If you want support for some other sort of listening data, let me know.
+          </li>
+        </ul>
       </section>
 
       <section className="privacy">
@@ -131,14 +135,6 @@ export default function Upload({ onFiles, loading, error, saved, onOpenSaved, on
         <p>
           Your file is opened right here in your browser and never uploaded to a server. A copy is kept in this
           browser so you can reopen it later, and you can remove it any time.
-        </p>
-        <p>
-          To see how the site is used, it counts visits with{' '}
-          <a href="https://umami.is" target="_blank" rel="noreferrer">
-            Umami
-          </a>
-          , which uses no cookies and doesn't identify you: page views, rough location (country and region), device
-          type, and which panels are viewed and for how long. Nothing from your Spotify data is ever sent.
         </p>
       </section>
     </main>

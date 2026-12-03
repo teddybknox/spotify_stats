@@ -58,7 +58,7 @@ code { font-size: 0.9em; background: var(--accent-soft); padding: 1px 5px; borde
 .lede { font-size: 1.07rem; color: var(--text-2); margin: 10px 0 28px; }
 .dropzone {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-  min-height: 200px; padding: 24px; text-align: center;
+  min-height: 100px; padding: 14px 24px; text-align: center;
   background: var(--surface); border: 2px dashed var(--border); border-radius: var(--radius);
   cursor: pointer; transition: border-color 0.15s, background 0.15s;
 }
@@ -74,13 +74,14 @@ code { font-size: 0.9em; background: var(--accent-soft); padding: 1px 5px; borde
 .sample-btn { flex: none; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--accent); background: var(--accent); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 .sample-btn:hover, .sample-btn:focus-visible { filter: brightness(1.08); outline: none; }
 @media (max-width: 600px) { .sample { flex-direction: column; align-items: stretch; } }
-.soon { font-size: 0.88rem; margin: 10px 0 0; }
-.help { display: grid; grid-template-columns: 1fr; gap: 24px; margin-top: 36px; }
+.help { margin-top: 36px; }
 .privacy { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border); }
 .privacy h2 { font-size: 1rem; margin: 0; }
 .privacy p { color: var(--text-2); font-size: 0.92rem; margin: 6px 0 0; }
-.help p { color: var(--text-2); font-size: 0.92rem; margin: 6px 0 0; }
-@media (max-width: 600px) { .help { grid-template-columns: 1fr; } }
+.help h2 { font-size: 1rem; margin: 0; }
+.help ul { color: var(--text-2); font-size: 0.92rem; margin: 6px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+.help strong { color: var(--text); }
+.reopen { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 120px; }
 
 /* Dashboard */
 .app { max-width: 1240px; margin: 0 auto; padding: 24px 16px 48px; }
