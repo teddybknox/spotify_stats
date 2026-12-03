@@ -75,7 +75,7 @@ async function getJson(url: string): Promise<unknown> {
 
 let shared: Promise<void> | null = null;
 function loadSharedYears(): Promise<void> {
-  shared ??= fetch('./releases.json')
+  shared ??= fetch(`${import.meta.env.BASE_URL}releases.json`)
     .then((r) => (r.ok ? r.json() : { years: {} }))
     .then((file: Partial<ReleaseFile>) => {
       for (const [artist, albums] of Object.entries(file.years ?? {})) {

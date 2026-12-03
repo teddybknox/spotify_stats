@@ -143,7 +143,7 @@ let shared: Promise<void> | null = null;
  * The file wins over anything this browser looked up on Deezer before.
  */
 export function loadSharedGenres(): Promise<void> {
-  shared ??= fetch('./genres.json')
+  shared ??= fetch(`${import.meta.env.BASE_URL}genres.json`)
     .then((r) => (r.ok ? r.json() : { genres: {} }))
     .then((file: { genres?: Record<string, string | null> }) => {
       for (const [artist, genre] of Object.entries(file.genres ?? {})) {
