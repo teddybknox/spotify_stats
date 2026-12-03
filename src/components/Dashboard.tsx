@@ -335,7 +335,7 @@ export default function Dashboard({ data, onReset }: Props) {
       </ShareContext.Provider>
 
       <footer className="foot muted">
-        Your listening data never leaves this browser tab. Anonymous visit counts (no cookies) help improve the site. Times are shown in your current time zone.
+        Your listening data never leaves this browser tab. Times are shown in your current time zone.
         {isMusic && ' Artist pictures and album covers come from Deezer, and release years from MusicBrainz (else Deezer): only the names are sent to look them up. Genres were classified by Claude.'}
       </footer>
     </div>
